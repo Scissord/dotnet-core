@@ -23,3 +23,17 @@ Content-Type: application/json
 DELETE {{Api_HostAddress}}/products/1
 
 ###
+
+POST {{Api_HostAddress}}/orders
+Content-Type: application/json
+
+{
+  "productId": 1
+}
+
+###
+
+GET {{Api_HostAddress}}/orders/1
+Accept: application/json
+
+###

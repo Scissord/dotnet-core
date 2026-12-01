@@ -1,6 +1,8 @@
 using Api.Data;
+using Api.Options;
 using Api.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
@@ -8,8 +10,20 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(builder
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddValidation();
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
 builder.Services.AddScoped<IProductService, ProductService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
+
+// Fails at startup, not on the first payment, if the key or URLs are missing
+builder.Services.AddOptions<StripeOptions>()
+    .Bind(builder.Configuration.GetSection(StripeOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+// Fully qualified: Stripe has its own ProductService, which clashes with ours
+builder.Services.AddSingleton<Stripe.IStripeClient>(sp =>
+    new Stripe.StripeClient(sp.GetRequiredService<IOptions<StripeOptions>>().Value.SecretKey));
+builder.Services.AddScoped(sp => new Stripe.Checkout.SessionService(sp.GetRequiredService<Stripe.IStripeClient>()));
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();
