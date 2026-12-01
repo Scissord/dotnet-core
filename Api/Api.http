@@ -1,0 +1,25 @@
+@Api_HostAddress = http://localhost:5275
+
+GET {{Api_HostAddress}}/products
+Accept: application/json
+
+###
+
+GET {{Api_HostAddress}}/products/1
+Accept: application/json
+
+###
+
+POST {{Api_HostAddress}}/products
+Content-Type: application/json
+
+{
+  "name": "Test product",
+  "price": 10.99
+}
+
+###
+
+DELETE {{Api_HostAddress}}/products/1
+
+###
